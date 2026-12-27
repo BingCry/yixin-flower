@@ -402,6 +402,29 @@ footer a{display:inline-flex;align-items:center;min-height:40px;padding:4px 8px}
             <div class="warn" id="toteWarn" hidden>店到店建議加購提袋保護花束；不加購的話，收到花有損壞不接售後喔。</div>
           </fieldset>
 
+          <div class="field">
+            <label class="flabel" for="rush">急件 <span class="fhint">需拿到日期前 3 天內才需要選，會自動算進總額</span></label>
+            <select class="input" id="rush">
+              <option value="0">不急件</option>
+              <optgroup label="一般期間急件">
+                <option value="1">急件・88 張以上浮誇鈔票花 +$900</option>
+                <option value="2">急件・鈔票花束 +$600</option>
+                <option value="3">急件・88 朵以上花束 +$600</option>
+                <option value="4">急件・花筒花束 +$400</option>
+                <option value="5">急件・手拿花束 +$300</option>
+                <option value="6">急件・鈔票帆船 +$400</option>
+              </optgroup>
+              <optgroup label="特殊節日急件（七夕、聖誕、新年、520、母親節、父親節、畢業季）">
+                <option value="7">節日急件・88 張以上浮誇鈔票花 +$1,100</option>
+                <option value="8">節日急件・鈔票花束 +$900</option>
+                <option value="9">節日急件・88 朵以上花束 +$900</option>
+                <option value="10">節日急件・花筒花束 +$600</option>
+                <option value="11">節日急件・手拿花束 +$400</option>
+                <option value="12">節日急件・鈔票帆船 +$600</option>
+              </optgroup>
+            </select>
+          </div>
+
           <div class="cols2">
             <div class="field">
               <label class="flabel" for="customerName">姓名 *</label>
@@ -506,12 +529,12 @@ footer a{display:inline-flex;align-items:center;min-height:40px;padding:4px 8px}
           <p>如果距離你需要拿到的日期只剩 3 天內，就會需要加急件費，讓闆闆優先趕工你的花禮。一般期間的急件費如下：</p>
           <table>
             <tr><th>款式</th><th>一般期間</th><th>特殊節日</th></tr>
-            <tr><td>88 張以上浮誇鈔票花</td><td>+$800</td><td>+$1,000</td></tr>
-            <tr><td>鈔票花束</td><td>+$500</td><td>+$800</td></tr>
-            <tr><td>88 朵以上花束</td><td>+$500</td><td>+$800</td></tr>
-            <tr><td>花筒花束</td><td>+$300</td><td>+$500</td></tr>
-            <tr><td>手拿花束</td><td>+$200</td><td>+$300</td></tr>
-            <tr><td>鈔票帆船</td><td>+$300</td><td>+$500</td></tr>
+            <tr><td>88 張以上浮誇鈔票花</td><td>+$900</td><td>+$1,100</td></tr>
+            <tr><td>鈔票花束</td><td>+$600</td><td>+$900</td></tr>
+            <tr><td>88 朵以上花束</td><td>+$600</td><td>+$900</td></tr>
+            <tr><td>花筒花束</td><td>+$400</td><td>+$600</td></tr>
+            <tr><td>手拿花束</td><td>+$300</td><td>+$400</td></tr>
+            <tr><td>鈔票帆船</td><td>+$400</td><td>+$600</td></tr>
           </table>
           <p>特殊節日包含七夕、聖誕節、新年、520、母親節、父親節和畢業季，這些時候訂單特別多，急件費會高一點。提早訂，就不用多花這筆囉。</p>
         </div>
@@ -543,7 +566,7 @@ footer a{display:inline-flex;align-items:center;min-height:40px;padding:4px 8px}
         <li>訂單收款後不接受退款，請確認需求後再下單。</li>
         <li>超商與宅配運送都有碰撞風險，花束到貨後需要整理一下；超商取貨建議加購提袋，不加購收到花有損壞不接售後。</li>
         <li>收到貨時請拆貨錄影，保障雙方權益。</li>
-        <li>一般急單不加價；節日期間訂單較多，可能收取急件費用。</li>
+        <li>需拿到日期前 3 天內下單會加急件費，依款式與是否為特殊節日計算，表單選了會自動算進總額。</li>
       </ul>
     </div>
   </section>
@@ -619,6 +642,21 @@ var CAR_OPTS = [
   {value:"", name:"不加跑車", price:0},
   {value:"跑車裝飾", name:"跑車", price:200},
   {value:"跑車裝飾（寶馬奔馳系列）", name:"寶馬奔馳系列", price:400}
+];
+var RUSH_OPTS = [
+  {value:"", name:"不急件", price:0},
+  {value:"急件・88 張以上浮誇鈔票花", name:"急件・88 張以上浮誇鈔票花", price:900},
+  {value:"急件・鈔票花束", name:"急件・鈔票花束", price:600},
+  {value:"急件・88 朵以上花束", name:"急件・88 朵以上花束", price:600},
+  {value:"急件・花筒花束", name:"急件・花筒花束", price:400},
+  {value:"急件・手拿花束", name:"急件・手拿花束", price:300},
+  {value:"急件・鈔票帆船", name:"急件・鈔票帆船", price:400},
+  {value:"節日急件・88 張以上浮誇鈔票花", name:"節日急件・88 張以上浮誇鈔票花", price:1100},
+  {value:"節日急件・鈔票花束", name:"節日急件・鈔票花束", price:900},
+  {value:"節日急件・88 朵以上花束", name:"節日急件・88 朵以上花束", price:900},
+  {value:"節日急件・花筒花束", name:"節日急件・花筒花束", price:600},
+  {value:"節日急件・手拿花束", name:"節日急件・手拿花束", price:400},
+  {value:"節日急件・鈔票帆船", name:"節日急件・鈔票帆船", price:600}
 ];
 var DELIVERIES = [
   {name:"自取", label:"自取", fee:0, note:"地點與時間下單後確認"},
@@ -781,6 +819,8 @@ function pickedAddons(){
   var car = CAR_OPTS[+document.querySelector('input[name="car"]:checked').value];
   if(car.value) out.push({name:car.value, price:car.price});
   if(state.fake > 0) out.push({name:"假鈔製作 × " + state.fake + " 張", price:state.fake * 10});
+  var rush = RUSH_OPTS[+$("rush").value];
+  if(rush && rush.value) out.push({name:rush.value, price:rush.price});
   return out;
 }
 function totePicked(){
