@@ -151,7 +151,11 @@ legend,.flabel{display:block;font-weight:700;margin-bottom:10px;font-size:16px;p
   padding:11px 14px;font-size:16px;outline:none}
 textarea.input{min-height:auto;resize:vertical}
 .input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
-.err{color:var(--danger);font-size:14px;margin:6px 0 0}
+.err{color:var(--danger,#c0392b);font-size:14px;margin:6px 0 0}
+.ok{color:#1e7d32;font-size:14px;margin:6px 0 0;font-weight:600;word-break:break-all}
+.input.invalid{border-color:var(--danger,#c0392b)}
+.input.valid{border-color:#2e9e4f}
+.addr-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 .cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .cols2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 @media(max-width:640px){.cols3,.cols2{grid-template-columns:1fr}}
@@ -428,7 +432,7 @@ footer a{display:inline-flex;align-items:center;min-height:40px;padding:4px 8px}
               <label class="flabel" for="addonNote">加購備註 <span class="fhint">木字牌／小匾額要刻的字、卡片內容寫這裡</span></label>
               <input class="input" id="addonNote" placeholder="例如：木字牌刻「生日快樂」、卡片寫給小美的祝福">
             </div>
-            <div class="warn" id="toteWarn" hidden>店到店建議加購提袋保護花束；不加購的話，收到花有損壞不接售後喔。</div>
+            <div class="warn" id="toteWarn" hidden>7-11 取貨不付款建議加購提袋保護花束；取貨時須提供證件，不加購的話收到花有損壞不接售後喔。</div>
           </fieldset>
 
           <div class="field">
@@ -479,9 +483,23 @@ footer a{display:inline-flex;align-items:center;min-height:40px;padding:4px 8px}
           </fieldset>
 
           <div class="field" id="addressField" hidden>
-            <label class="flabel" for="address">收件地址 *</label>
-            <input class="input" id="address" autocomplete="street-address" placeholder="完整收件地址（宅配請勿填超商地址）">
-            <p class="err" id="errAddress" role="alert" hidden>請填收件地址（超商請填門市，宅配請勿填超商地址）</p>
+            <label class="flabel">收件地址 * <span class="fhint">宅配請勿填 7-11 門市地址</span></label>
+            <div class="addr-cols">
+              <select class="input" id="addrCounty" aria-label="縣市"><option value="">選擇縣市</option></select>
+              <select class="input" id="addrDistrict" aria-label="鄉鎮市區" disabled><option value="">先選縣市</option></select>
+            </div>
+            <input class="input" id="address" autocomplete="street-address" placeholder="路／街／巷／弄／號／樓（例：文化路一段188號5樓）">
+            <p class="err" id="errAddress" role="alert" hidden></p>
+            <p class="ok" id="okAddress" hidden></p>
+          </div>
+          <div class="field" id="storeField" hidden>
+            <label class="flabel">7-11 取貨門市 *</label>
+            <a class="btn ghost block" href="https://emap.pcsc.com.tw/" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;min-height:48px;text-decoration:none">查 7-11 門市（官方電子地圖）</a>
+            <p class="fine" style="margin:8px 0">點上面按鈕可依縣市、地址或店名查全台 7-11 門市地址與店號，查好把門市填在下面。</p>
+            <input class="input" id="storeName" placeholder="門市名稱（例：板橋門市）" autocomplete="off">
+            <input class="input" id="storeNo" placeholder="店號 6 碼（例：123456）或門市地址" autocomplete="off" inputmode="text" style="margin-top:10px">
+            <p class="err" id="errStore" role="alert" hidden></p>
+            <p class="ok" id="okStore" hidden></p>
           </div>
         </div>
 
@@ -538,10 +556,10 @@ footer a{display:inline-flex;align-items:center;min-height:40px;padding:4px 8px}
         </div>
       </details>
       <details class="faq">
-        <summary>可以寄超商嗎？為什麼不太建議？</summary>
+        <summary>可以寄 7-11 取貨不付款嗎？為什麼不太建議？</summary>
         <div class="faq-body">
-          <p>可以寄，但闆闆要先老實說：超商每天進出的包裹非常多，花束在籠車裡容易被擠壓、碰撞，箱子尺寸也有限制（長寬高總和約 105 公分），大一點的花禮根本塞不進去。</p>
-          <p>為了省一點運費，結果收到壓扁的花，真的很不值得。所以超商寄送無法提供損壞售後；建議加購提袋保護，或改用宅配、專車代送，讓花漂漂亮亮到你手上。</p>
+          <p>可以，用 7-11 取貨不付款寄到你指定的門市，運費 $60，取貨時須提供證件。但闆闆要先老實說：門市每天進出的包裹非常多，花束在籠車裡容易被擠壓、碰撞，箱子尺寸也有限制（長寬高總和約 105 公分），大一點的花禮根本塞不進去。</p>
+          <p>為了省一點運費，結果收到壓扁的花，真的很不值得。所以 7-11 取貨不付款無法提供損壞售後；建議加購提袋保護，或改用宅配、專車代送，讓花漂漂亮亮到你手上。</p>
         </div>
       </details>
       <details class="faq">
@@ -593,7 +611,7 @@ footer a{display:inline-flex;align-items:center;min-height:40px;padding:4px 8px}
         <li>花束皆為親手製作，客製訂單請先傳參考圖報價，確認後先收款再下單製作。</li>
         <li>做好會拍照給你確認，沒問題才出貨。</li>
         <li>訂單收款後不接受退款，請確認需求後再下單。</li>
-        <li>超商與宅配運送都有碰撞風險，花束到貨後需要整理一下；超商取貨建議加購提袋，不加購收到花有損壞不接售後。</li>
+        <li>7-11 取貨不付款與宅配運送都有碰撞風險，花束到貨後需要整理一下；7-11 取貨時須提供證件，建議加購提袋，不加購收到花有損壞不接售後。</li>
         <li>收到貨時請拆貨錄影，保障雙方權益。</li>
         <li>需拿到日期前 3 天內下單會加急件費，依款式與是否為特殊節日計算，表單選了會自動算進總額。</li>
       </ul>
@@ -659,7 +677,7 @@ var ADDONS = [
   {id:"plaque", name:"客製化木字小匾額", price:300, sub:"可自訂文字，寫在加購備註"},
   {id:"other", name:"其他裝飾", price:100},
   {id:"extra", name:"加量花材", price:600},
-  {id:"tote", name:"提袋", price:80, sub:"店到店建議加購，保護花束"}
+  {id:"tote", name:"提袋", price:80, sub:"7-11 取貨建議加購，保護花束"}
 ];
 var PHOTO_OPTS = [
   {value:"", name:"不加照片", price:0},
@@ -689,7 +707,7 @@ var RUSH_OPTS = [
 var DELIVERIES = [
   {name:"自取", label:"自取", fee:0, note:"地點與時間下單後確認"},
   {name:"代送", label:"代送（車馬費另計）", fee:null, note:"嘉義縣市免車馬費，外縣市依來回距離計費"},
-  {name:"超商取貨", label:"超商取貨 $60", fee:60, note:"約 2–3 天到門市，建議加購提袋"},
+  {name:"7-11取貨不付款", label:"7-11取貨不付款 $60", fee:60, note:"約 2–3 天到門市，取貨時須提供證件，建議加購提袋"},
   {name:"黑貓宅配", label:"黑貓宅配 $250", fee:250, note:"離島 +$300"},
   {name:"超大型花束物流", label:"超大型花束物流 $500", fee:500, note:"99 朵鈔票花、99 朵玫瑰、大玩偶花束適用"}
 ];
@@ -892,10 +910,11 @@ $("fakePlus").addEventListener("click", function(){
 $("orderForm").addEventListener("change", function(e){
   if(e.target.name === "delivery"){
     state.delivery = DELIVERIES[+e.target.value];
-    var needAddr = state.delivery.name !== "自取";
-    $("addressField").hidden = !needAddr;
-    $("address").placeholder = state.delivery.name === "超商取貨"
-      ? "超商門市名稱或地址" : "完整收件地址（宅配請勿填超商地址）";
+    var is711 = state.delivery.name === "7-11取貨不付款";
+    $("storeField").hidden = !is711;
+    $("addressField").hidden = is711 || state.delivery.name === "自取";
+    if(is711 && storeTouched) validateStore(true);
+    if(!is711 && state.delivery.name !== "自取" && addrTouched) validateAddress(true);
   }
   updateSummary();
 });
@@ -931,7 +950,109 @@ function updateSummary(){
   $("sumFine").textContent = state.stock
     ? "總額含現貨、加購與運費；確認後回樂買開專屬單下單。"
     : "客製花束本身待闆闆報價，總額先含加購與運費；確認後回樂買開專屬單下單。";
-  $("toteWarn").hidden = !(state.delivery.name === "超商取貨" && !totePicked());
+  $("toteWarn").hidden = !(state.delivery.name === "7-11取貨不付款" && !totePicked());
+}
+
+var TW_DISTRICTS = {
+"臺北市":"中正區 大同區 中山區 松山區 大安區 萬華區 信義區 士林區 北投區 內湖區 南港區 文山區",
+"新北市":"板橋區 三重區 中和區 永和區 新莊區 新店區 樹林區 鶯歌區 三峽區 淡水區 汐止區 瑞芳區 土城區 蘆洲區 五股區 泰山區 林口區 深坑區 石碇區 坪林區 三芝區 石門區 八里區 平溪區 雙溪區 貢寮區 金山區 萬里區 烏來區",
+"桃園市":"桃園區 中壢區 大溪區 楊梅區 蘆竹區 大園區 龜山區 八德區 龍潭區 平鎮區 新屋區 觀音區 復興區",
+"臺中市":"中區 東區 南區 西區 北區 北屯區 西屯區 南屯區 太平區 大里區 霧峰區 烏日區 豐原區 后里區 石岡區 東勢區 和平區 新社區 潭子區 大雅區 神岡區 大肚區 沙鹿區 龍井區 梧棲區 清水區 大甲區 外埔區 大安區",
+"臺南市":"中西區 東區 南區 北區 安平區 安南區 永康區 歸仁區 新化區 左鎮區 玉井區 楠西區 南化區 仁德區 關廟區 龍崎區 官田區 麻豆區 佳里區 西港區 七股區 將軍區 學甲區 北門區 新營區 後壁區 白河區 東山區 六甲區 下營區 柳營區 鹽水區 善化區 大內區 山上區 新市區 安定區",
+"高雄市":"新興區 前金區 苓雅區 鹽埕區 鼓山區 旗津區 前鎮區 三民區 楠梓區 小港區 左營區 仁武區 大社區 岡山區 路竹區 阿蓮區 田寮區 燕巢區 橋頭區 梓官區 彌陀區 永安區 湖內區 鳳山區 大寮區 林園區 鳥松區 大樹區 旗山區 美濃區 六龜區 內門區 杉林區 甲仙區 桃源區 那瑪夏區 茂林區 茄萣區",
+"基隆市":"仁愛區 信義區 中正區 中山區 安樂區 暖暖區 七堵區",
+"新竹市":"東區 北區 香山區",
+"嘉義市":"東區 西區",
+"新竹縣":"竹北市 湖口鄉 新豐鄉 新埔鎮 關西鎮 芎林鄉 寶山鄉 竹東鎮 五峰鄉 橫山鄉 尖石鄉 北埔鄉 峨眉鄉",
+"苗栗縣":"苗栗市 苑裡鎮 通霄鎮 竹南鎮 頭份市 後龍鎮 卓蘭鎮 大湖鄉 公館鄉 銅鑼鄉 南庄鄉 頭屋鄉 三義鄉 西湖鄉 造橋鄉 三灣鄉 獅潭鄉 泰安鄉",
+"彰化縣":"彰化市 芬園鄉 花壇鄉 秀水鄉 鹿港鎮 福興鄉 線西鄉 和美鎮 伸港鄉 員林市 社頭鄉 永靖鄉 埔心鄉 溪湖鎮 大村鄉 埔鹽鄉 田中鎮 北斗鎮 田尾鄉 埤頭鄉 溪州鄉 竹塘鄉 二林鎮 大城鄉 芳苑鄉 二水鄉",
+"南投縣":"南投市 中寮鄉 草屯鎮 國姓鄉 埔里鎮 仁愛鄉 名間鄉 集集鎮 水里鄉 魚池鄉 信義鄉 竹山鎮 鹿谷鄉",
+"雲林縣":"斗六市 斗南鎮 虎尾鎮 西螺鎮 土庫鎮 北港鎮 古坑鄉 大埤鄉 莿桐鄉 林內鄉 二崙鄉 崙背鄉 麥寮鄉 東勢鄉 褒忠鄉 臺西鄉 元長鄉 四湖鄉 口湖鄉 水林鄉",
+"嘉義縣":"太保市 朴子市 布袋鎮 大林鎮 民雄鄉 溪口鄉 新港鄉 六腳鄉 東石鄉 義竹鄉 鹿草鄉 水上鄉 中埔鄉 竹崎鄉 梅山鄉 番路鄉 大埔鄉 阿里山鄉",
+"屏東縣":"屏東市 三地門鄉 霧臺鄉 瑪家鄉 九如鄉 里港鄉 高樹鄉 鹽埔鄉 長治鄉 麟洛鄉 竹田鄉 內埔鄉 萬丹鄉 潮州鎮 泰武鄉 來義鄉 萬巒鄉 崁頂鄉 新埤鄉 南州鄉 林邊鄉 東港鎮 琉球鄉 佳冬鄉 新園鄉 枋寮鄉 枋山鄉 春日鄉 獅子鄉 車城鄉 牡丹鄉 恆春鎮 滿州鄉",
+"宜蘭縣":"宜蘭市 頭城鎮 礁溪鄉 壯圍鄉 員山鄉 羅東鎮 三星鄉 大同鄉 五結鄉 冬山鄉 蘇澳鎮 南澳鄉",
+"花蓮縣":"花蓮市 新城鄉 秀林鄉 吉安鄉 壽豐鄉 鳳林鎮 光復鄉 豐濱鄉 瑞穗鄉 萬榮鄉 玉里鎮 卓溪鄉 富里鄉",
+"臺東縣":"臺東市 綠島鄉 蘭嶼鄉 延平鄉 卑南鄉 鹿野鄉 關山鎮 海端鄉 池上鄉 東河鄉 成功鎮 長濱鄉 太麻里鄉 金峰鄉 大武鄉 達仁鄉",
+"澎湖縣":"馬公市 西嶼鄉 望安鄉 七美鄉 白沙鄉 湖西鄉",
+"金門縣":"金沙鎮 金湖鎮 金寧鄉 金城鎮 烈嶼鄉 烏坵鄉",
+"連江縣":"南竿鄉 北竿鄉 莒光鄉 東引鄉"
+};
+
+/* ---------- 地址自動核對 ---------- */
+var addrTouched = false, storeTouched = false;
+(function initAddr(){
+  var county = $("addrCounty"), district = $("addrDistrict");
+  Object.keys(TW_DISTRICTS).forEach(function(c){
+    var o = document.createElement("option"); o.value = c; o.textContent = c; county.appendChild(o);
+  });
+  county.addEventListener("change", function(){
+    addrTouched = true;
+    var list = TW_DISTRICTS[county.value] ? TW_DISTRICTS[county.value].split(" ") : [];
+    district.innerHTML = '<option value="">' + (list.length ? "選擇鄉鎮市區" : "先選縣市") + "</option>"
+      + list.map(function(d){ return '<option value="'+d+'">'+d+"</option>"; }).join("");
+    district.disabled = !list.length;
+    validateAddress(true);
+  });
+  district.addEventListener("change", function(){ addrTouched = true; validateAddress(true); });
+  $("address").addEventListener("input", function(){ addrTouched = true; validateAddress(true); });
+  $("storeName").addEventListener("input", function(){ storeTouched = true; validateStore(true); });
+  $("storeNo").addEventListener("input", function(){ storeTouched = true; validateStore(true); });
+})();
+function markValid(el, state){ /* state: true=綠, false=紅, null=清除 */
+  el.classList.toggle("valid", state === true);
+  el.classList.toggle("invalid", state === false);
+}
+function validateAddress(show){
+  var county = $("addrCounty"), district = $("addrDistrict"), detailEl = $("address");
+  var detail = detailEl.value.trim().replace(/\s+/g, "");
+  /* 使用者若把縣市/區又寫進路名欄，自動去掉避免重複 */
+  [county.value, district.value].forEach(function(prefix){
+    if(prefix && detail.indexOf(prefix) === 0) detail = detail.slice(prefix.length);
+  });
+  var msg = "", badEl = null;
+  if(!county.value){ msg = "請選擇縣市"; badEl = county; }
+  else if(!district.value){ msg = "請選擇鄉鎮市區"; badEl = district; }
+  else if(detail.length < 4){ msg = "路名太短，請填完整路／街／巷／弄／號（例：文化路一段188號）"; badEl = detailEl; }
+  else if(!/(路|街|大道|巷|弄)/.test(detail)){ msg = "地址少了路名，請填路／街名稱（例：文化路一段188號）"; badEl = detailEl; }
+  else if(!/\d+號/.test(detail)){ msg = "地址少了門牌號，請補上幾號（例：文化路一段188號）"; badEl = detailEl; }
+  var ok = !msg;
+  var full = ok ? county.value + district.value + detail : "";
+  if(show){
+    var err = $("errAddress"), okEl = $("okAddress");
+    err.hidden = ok; err.textContent = ok ? "" : msg;
+    okEl.hidden = !ok; okEl.textContent = ok ? "✓ 地址完整：" + full : "";
+    markValid(county, county.value ? true : (addrTouched ? false : null));
+    markValid(district, district.value ? true : (county.value && addrTouched ? false : null));
+    markValid(detailEl, ok ? true : (detail || addrTouched ? false : null));
+  }
+  return {ok:ok, msg:msg, full:full, badEl:badEl};
+}
+function validateStore(show){
+  var nameEl = $("storeName"), noEl = $("storeNo");
+  var name = nameEl.value.trim(), raw = noEl.value.trim();
+  var digits = raw.replace(/[\s-]/g, "");
+  var msg = "", badEl = null, kind = "";
+  if(!name){ msg = "請填 7-11 門市名稱（例：板橋門市）"; badEl = nameEl; }
+  else if(!raw){ msg = "請填店號 6 碼，或填門市地址"; badEl = noEl; }
+  else if(/^\d+$/.test(digits)){
+    if(digits.length !== 6){ msg = "店號要是 6 位數字，你填了 " + digits.length + " 碼，請核對"; badEl = noEl; }
+    else kind = "店號";
+  } else if(/[一-鿿]/.test(raw)){
+    var addr = raw.replace(/\s+/g, "");
+    if(!/(路|街|大道)/.test(addr) || !/\d+號/.test(addr)){
+      msg = "門市地址要含路／街與門牌號（例：文化路一段188號），或改填店號 6 碼"; badEl = noEl;
+    } else kind = "門市地址";
+  } else { msg = "請填店號 6 位數字，或填門市地址"; badEl = noEl; }
+  var ok = !msg;
+  if(show){
+    var err = $("errStore"), okEl = $("okStore");
+    err.hidden = ok; err.textContent = ok ? "" : msg;
+    okEl.hidden = !ok;
+    okEl.textContent = ok ? "✓ 7-11 " + name + "・" + kind + "：" + (kind === "店號" ? digits : raw) : "";
+    markValid(nameEl, name ? true : (storeTouched ? false : null));
+    markValid(noEl, ok ? true : (raw || storeTouched ? false : null));
+  }
+  return {ok:ok, msg:msg, badEl:badEl, kind:kind, value:(kind === "店號" ? digits : raw)};
 }
 
 /* ---------- 產生訂單文字 ---------- */
@@ -946,8 +1067,18 @@ $("orderForm").addEventListener("submit", function(e){
   var phoneOk = phone.replace(/\D/g, "").length >= 8;
   $("errPhone").hidden = phoneOk; if(!phoneOk) bad = bad || $("phone");
   $("errDate").hidden = !!date; if(!date) bad = bad || $("neededBy");
-  var addrOk = state.delivery.name === "自取" || !!address;
-  $("errAddress").hidden = addrOk; if(!addrOk) bad = bad || $("address");
+  var is711 = state.delivery.name === "7-11取貨不付款";
+  var storeName = $("storeName").value.trim();
+  var addrCheck = {ok:true, full:""}, storeCheck = {ok:true, kind:"", value:""};
+  if(!is711 && state.delivery.name !== "自取"){
+    addrTouched = true; addrCheck = validateAddress(true);
+    if(!addrCheck.ok) bad = bad || addrCheck.badEl;
+    address = addrCheck.full;
+  }
+  if(is711){
+    storeTouched = true; storeCheck = validateStore(true);
+    if(!storeCheck.ok) bad = bad || storeCheck.badEl;
+  }
   if(bad){ bad.focus(); bad.scrollIntoView({behavior:"smooth", block:"center"}); return; }
 
   var t = totals();
@@ -974,7 +1105,10 @@ $("orderForm").addEventListener("submit", function(e){
   lines.push("配送：" + (state.delivery.fee === null
     ? state.delivery.name + "（車馬費另計）"
     : state.delivery.name + " " + money(state.delivery.fee)));
-  if(state.delivery.name !== "自取") lines.push("收件地址：" + address);
+  if(is711){
+    lines.push("取貨門市：7-11 " + storeName);
+    lines.push(storeCheck.kind + "：" + storeCheck.value);
+  } else if(state.delivery.name !== "自取") lines.push("收件地址：" + address);
   lines.push(state.stock
     ? "預估總額：" + money(t.total)
     : "預估總額：" + money(t.total) + "（不含客製花束報價）");
