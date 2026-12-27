@@ -36,6 +36,13 @@
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(42% 34% at 18% 12%, color-mix(in srgb,var(--accent) 14%,transparent), transparent 70%),
+    radial-gradient(38% 30% at 84% 26%, color-mix(in srgb,var(--gold) 12%,transparent), transparent 70%),
+    radial-gradient(46% 36% at 55% 92%, color-mix(in srgb,var(--accent) 10%,transparent), transparent 70%);
+  animation:bgFlow 18s ease-in-out infinite alternate}
+@keyframes bgFlow{from{transform:translate3d(-1.5%,-1%,0) scale(1)}to{transform:translate3d(1.5%,1.5%,0) scale(1.06)}}
 img{display:block;max-width:100%}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -53,8 +60,8 @@ a{color:var(--accent-deep)}
 .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;
   padding:10px 24px;border-radius:999px;border:1px solid var(--accent);font-weight:700;
-  background:var(--accent);color:var(--on-accent);text-decoration:none;transition:transform .15s,opacity .15s}
-.btn:hover{transform:translateY(-1px)}
+  background:var(--accent);color:var(--on-accent);text-decoration:none;transition:transform .2s,opacity .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 32%,transparent)}
 .btn.ghost{background:transparent;color:var(--accent-deep)}
 .btn.plum{background:var(--plum);border-color:var(--plum);color:var(--plum-text)}
 .btn.block{width:100%}
@@ -112,8 +119,13 @@ section{padding-top:52px;scroll-margin-top:76px}
 @media(max-width:980px){.grid,.grid.cats{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:680px){.grid,.grid.cats{grid-template-columns:repeat(2,1fr);gap:12px}}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;
-  display:flex;flex-direction:column;transition:border-color .15s,box-shadow .15s;transform-style:preserve-3d;will-change:transform}
-.card:hover{box-shadow:var(--shadow)}
+  display:flex;flex-direction:column;transition:border-color .2s,box-shadow .25s,transform .25s;transform-style:preserve-3d;will-change:transform}
+.card:hover{box-shadow:0 16px 36px rgba(74,43,58,.16);transform:translateY(-4px)}
+.card[data-tilt]{transition:border-color .2s,box-shadow .25s} /* tilt 跟手，不加 transform 過渡 */
+/* entrance: cards/sections are visible by default; JS adds .anim-init then .anim-in */
+.anim-init{opacity:0;transform:translateY(24px)}
+.anim-init.anim-in{opacity:1;transform:none;
+  transition:opacity .55s ease var(--anim-delay,0ms),transform .55s ease var(--anim-delay,0ms),border-color .2s,box-shadow .25s}
 .card.selected{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .card .ph{position:relative;border:0;padding:0;background:var(--surface2);aspect-ratio:4/5;overflow:hidden;width:100%}
 .card .ph{display:block}.card .ph img{width:100%;height:100%;object-fit:cover;background:var(--surface2);transition:transform .45s ease}
@@ -240,6 +252,7 @@ footer a{display:inline-flex;align-items:center;min-height:40px;padding:4px 8px}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important;animation:none!important}
+  .anim-init{opacity:1!important;transform:none!important}
 }
 </style>
 </head>
@@ -593,7 +606,6 @@ footer a{display:inline-flex;align-items:center;min-height:40px;padding:4px 8px}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script>
 "use strict";
 var money = function(n){ return "$" + n.toLocaleString("zh-TW"); };
@@ -701,7 +713,7 @@ function renderStock(){
       + '<button type="button" class="pick" data-pick="'+i+'" aria-pressed="'+sel+'">'
       +   (sel ? "已選這件 ✓" : "訂購這件 →") + '</button></div></article>';
   }).join("");
-  bindTilt();
+  bindTilt(); observeCards($("stockGrid"));
 }
 $("filters").addEventListener("click", function(e){
   var b = e.target.closest("[data-filter]"); if(!b) return;
@@ -964,7 +976,7 @@ function renderWorks(){
       + '<div class="body"><h3>'+w.name+'</h3><span class="cat-label">'+w.tags.join("・")+'</span>'
       + '<button type="button" class="pick" data-work="'+i+'">放大看 →</button></div></article>';
   }).join("");
-  bindTilt();
+  bindTilt(); observeCards($("workGrid"));
 }
 $("workFilters").addEventListener("click", function(e){
   var b = e.target.closest("[data-workfilter]"); if(!b) return;
@@ -1008,20 +1020,60 @@ function bindTilt(){
 }
 renderFilters(); renderStock(); renderCatChips(); updateSummary(); bindTilt();
 
+/* ---------- 進場動畫：IntersectionObserver（預設可見，JS 才隱藏，安全網強制顯示） ---------- */
+var cardObserver = null;
+function showCard(el){
+  if(!el.classList.contains("anim-init") || el.classList.contains("anim-in")) return;
+  el.classList.add("anim-in");
+  if(cardObserver) cardObserver.unobserve(el);
+  var delay = parseInt(el.style.getPropertyValue("--anim-delay")) || 0;
+  setTimeout(function(){
+    el.classList.remove("anim-init","anim-in");
+    el.classList.add("anim-done");
+    el.style.removeProperty("--anim-delay");
+  }, 650 + delay);
+}
+function observeCards(root){
+  if(reduced || !("IntersectionObserver" in window)) return; /* 直接顯示，不加隱藏 */
+  if(!cardObserver){
+    cardObserver = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if(en.isIntersecting) showCard(en.target); });
+    }, {threshold:.08, rootMargin:"0px 0px -4% 0px"});
+  }
+  (root || document).querySelectorAll(".card:not(.anim-init):not(.anim-done), .reveal:not(.anim-init):not(.anim-done)")
+    .forEach(function(el, i){
+      el.classList.add("anim-init");
+      el.style.setProperty("--anim-delay", ((i % 4) * 60) + "ms");
+      cardObserver.observe(el);
+      /* 安全網：2.5 秒後若已在畫面內還沒顯示，強制顯示，絕不空白 */
+      setTimeout(function(){
+        var r = el.getBoundingClientRect();
+        if(r.top < window.innerHeight && r.bottom > 0) showCard(el);
+      }, 2500);
+    });
+}
+observeCards(document);
+/* IO 失效時的捲動備援：捲到哪、顯示到哪 */
+var animScrollTick = false;
+window.addEventListener("scroll", function(){
+  if(animScrollTick) return; animScrollTick = true;
+  requestAnimationFrame(function(){
+    animScrollTick = false;
+    document.querySelectorAll(".anim-init:not(.anim-in)").forEach(function(el){
+      var r = el.getBoundingClientRect();
+      if(r.top < window.innerHeight * .96 && r.bottom > 0) showCard(el);
+    });
+  });
+}, {passive:true});
+
+/* ---------- Hero：GSAP 進場（載入失敗也沒事，元素預設可見） ---------- */
 setTimeout(function(){
-  document.querySelectorAll(".hero > *, .reveal").forEach(function(el){
+  document.querySelectorAll(".hero > *").forEach(function(el){
     el.style.opacity="1"; el.style.transform="none";
   });
 },1500);
 if(window.gsap && !reduced){
-  if(window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
-  gsap.from(".hero > *", {y:26, opacity:0, duration:.8, stagger:.12, ease:"power3.out"});
-  if(window.ScrollTrigger){
-    gsap.utils.toArray(".reveal").forEach(function(el){
-      gsap.from(el, {y:24, opacity:0, duration:.7, ease:"power3.out",
-        scrollTrigger:{trigger:el, start:"top 88%"}});
-    });
-  }
+  gsap.from(".hero > *", {y:26, opacity:0, duration:.8, stagger:.12, ease:"power3.out", clearProps:"opacity,transform"});
 }
 </script>
 </body>
