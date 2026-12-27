@@ -8,11 +8,11 @@
 <input id="addon" placeholder="加購（選填）">
 <input id="name" placeholder="姓名" required><input id="phone" placeholder="電話" required>
 <label>需拿到日期<input id="date" type="date" required></label>
-<select id="ship"><option>自取</option><option>代送</option><option>超商 $60</option><option>黑貓宅配 $250</option><option>超大型物流 $500</option></select>
+<select id="ship"><option>自取</option><option>代送</option><option>超商交貨便 $60（需提供證件）</option><option>黑貓宅配 $250</option><option>超大型物流 $500</option></select>
 <input id="addr" placeholder="收件地址（自取免填）">
 <textarea id="memo" placeholder="備註（選填）"></textarea>
 <button>送出訂單</button><div id="out"></div><button type="button" id="copy" style="display:none" onclick="copyOut()">複製訂單文字</button></form>
-<div class="note">訂購須知：先收款再下單；做好會拍照確認才出貨；收款後不接受退款。運輸有碰撞風險，收到請拆貨錄影。超商建議加購提袋。</div>
+<div class="note">訂購須知：先收款再下單；做好會拍照確認才出貨；收款後不接受退款。運輸有碰撞風險，收到請拆貨錄影。超商為交貨便、運費 $60，需提供證件；建議加購提袋。</div>
 <script>let sel=null;function pick(n,p){sel={n,p};let s=document.getElementById('sel');s.style.display='block';s.textContent='已選現貨：'+n+' $'+p.toLocaleString();document.querySelector('form').scrollIntoView({behavior:'smooth'})}
 function submitOrder(e){e.preventDefault();let v=id=>document.getElementById(id).value;let t=(sel?'【現貨訂單】\n品名：'+sel.n+'\n售價：$'+sel.p.toLocaleString():'【客製訂單】')+'\n需求：'+v('ref')+'\n加購：'+v('addon')+'\n姓名：'+v('name')+'\n電話：'+v('phone')+'\n需拿到日期：'+v('date')+'\n配送：'+v('ship')+'\n地址：'+v('addr')+'\n備註：'+v('memo');let o=document.getElementById('out');o.style.display='block';o.textContent=t;document.getElementById('copy').style.display='block';return false}
 function copyOut(){navigator.clipboard.writeText(document.getElementById('out').textContent);alert('已複製，請傳給闆闆確認')}</script></body></html>
